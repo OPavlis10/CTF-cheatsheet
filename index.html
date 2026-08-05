@@ -150,7 +150,7 @@ h1.hero .l2{color:var(--txt-3);-webkit-text-stroke:1px var(--line-2);color:trans
 /* ---------- TABS (per-section windows) ---------- */
 .tabwrap{display:grid;grid-template-columns:230px 1fr;gap:30px;align-items:start}
 @media(max-width:820px){.tabwrap{grid-template-columns:1fr;gap:16px}}
-.tablist{position:sticky;top:200px;display:flex;flex-direction:column;gap:4px}
+.tablist{position:sticky;top:150px;display:flex;flex-direction:column;gap:4px}
 @media(max-width:820px){.tablist{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tablist::-webkit-scrollbar{display:none}}
 .tabbtn{font-family:var(--mono);font-size:13px;text-align:left;color:var(--txt-2);background:transparent;border:1px solid transparent;border-radius:10px;padding:11px 13px;cursor:pointer;transition:color .25s,background .25s,border-color .25s;display:flex;align-items:center;gap:10px;white-space:nowrap;position:relative}
 .tabbtn:hover{color:var(--txt);background:var(--panel)}
@@ -300,7 +300,6 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:56px 0 60px;posi
       <input id="search" type="text" placeholder="Search 90+ commands — try 'reverse shell', 'nmap', 'hashcat', 'steghide'…" autocomplete="off" spellcheck="false">
       <span class="search-kbd">/</span>
     </div>
-    <div class="chips" id="chips"></div>
   </div>
   <div id="cats"></div>
   <div class="noresult" id="noresult"><b>No matches.</b>Try a shorter query — or clear the search to browse everything.</div>
@@ -550,31 +549,6 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:56px 0 60px;posi
   // word-reveal the tips headline
   var tipsHead=document.querySelector('.tips-head');
   if(tipsHead){ var thText=tipsHead.textContent; tipsHead.classList.remove('reveal'); tipsHead.classList.add('reveal-text'); splitWords(tipsHead, thText); }
-
-  /* ---------- render chips ---------- */
-  var chips = document.getElementById('chips');
-  var allChip = mkChip('All', '', true);
-  chips.appendChild(allChip);
-  DATA.categories.forEach(function(cat){
-    var count = cat.groups.reduce(function(a,g){return a+g.items.length;},0);
-    var c = mkChip(stripAmp(cat.title), cat.id, false, count);
-    chips.appendChild(c);
-  });
-  function mkChip(label, id, active, count){
-    var c = document.createElement('div');
-    c.className = 'chip'+(active?' active':'');
-    c.dataset.cat = id;
-    c.textContent = label;
-    if(count){ var s=document.createElement('span'); s.className='c'; s.textContent=count; c.appendChild(s); }
-    c.addEventListener('click', function(){
-      document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active');});
-      c.classList.add('active');
-      activeCat = id;
-      applyFilter();
-      if(id){ var sec=document.getElementById('cat-'+id); if(sec){ window.scrollTo({top:sec.offsetTop-140,behavior:'smooth'}); } }
-    });
-    return c;
-  }
 
   /* ---------- render categories ---------- */
   var cats = document.getElementById('cats');
